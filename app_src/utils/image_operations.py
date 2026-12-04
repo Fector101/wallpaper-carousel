@@ -228,7 +228,7 @@ class ImageOperation:
         self._picker_request_code = 65432
         self.showing_loading_screen = False # To fix when no image chosen from Half Popup
         self.processing_intent = False # True when import_images_from_android is running; guards against plyer duplicate
-        self.file_picker_active = False # True while file picker is open; prevents on_resume from tearing down spinner
+        self._file_picker_active = False # True while file picker is open; prevents on_resume from tearing down spinner
         self.spinner_layout = None
         self.intent = None
         self._processing_start = None # timestamp when import processing began
@@ -410,6 +410,13 @@ class ImageOperation:
         try:
             action = intent.getAction()
             type_ = intent.getType()
+
+            # print(f"type: {type_}, action: {action}")
+            # print(action in [Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE])
+            # type:
+            # "image/* " - phone gallery
+            # "*/*" - ZArchiver
+            # None - app-icon
 
             if action == Intent.ACTION_SEND:
                 uri = intent.getParcelableExtra(Intent.EXTRA_STREAM)
