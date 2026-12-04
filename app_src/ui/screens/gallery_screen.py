@@ -1057,7 +1057,7 @@ class MultiselectBottom(Row):
 
 
 from kivy.uix.button import Button
-from utils.image.image_picker import ImagePicker
+from utils.image.image_picker import ImagePicker, get_selected_uris_from_cursor
 from kivy.clock import mainthread
 
 def process_images(uris):
@@ -1219,7 +1219,8 @@ class GalleryScreen(MyMDScreen):
                 elif status == ACCESS_PARTIAL:
                     # READ_MEDIA_VISUAL_USER_SELECTED only → system already showed picker
                     app_logger.debug("open_file_chooser: limited access granted, querying MediaStore directly")
-                    self.app.file_operation.import_images_from_android(only_limited_access=True)
+                    uris = get_selected_uris_from_cursor()
+                    add_images_to_app_from_uris(uris=uris, callback=self.initialize_tabs)
                 else:
                     app_logger.debug("open_file_chooser: permission denied by user")
                     self.app.file_operation._file_picker_active = False

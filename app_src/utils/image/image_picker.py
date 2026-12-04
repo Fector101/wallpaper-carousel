@@ -177,70 +177,29 @@ def get_file_name_from_uri(uri):
     return None
 
 
-#     return name, path
-# def get_uri_name_and_path(uri):
-# """
-# supports two URI types:
-# file://...: Android gives it the path directly.
-# content://...: Android gives it a content URI, so the app queries it for the name and possibly the filesystem path.
-# """
-#     name = None
-#     path = None
-#     try:
-#         scheme = uri.getScheme().lower() if hasattr(uri, "getScheme") else "content"
-#         if scheme == "file":
-#             p = uri.getPath()
-#             if p and os.path.exists(p):
-#                 path = p
-#                 name = os.path.basename(p)
-#             return name, path
-#         if scheme != "content":
-#             return name, path
-#
-#         cursor = None
-#         try:
-#             cursor = _get_content_resolver().query(
-#                 uri, ["_data", OpenableColumns.DISPLAY_NAME], None, None, None
-#             )
-#             if cursor and cursor.moveToFirst():
-#                 # path
-#                 data_idx = cursor.getColumnIndex(String("_data"))
-#                 if data_idx != -1:
-#                     p = cursor.getString(data_idx)
-#                     if p and os.path.exists(p):
-#                         path = p
-#                 # name
-#                 name_idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-#                 if name_idx != -1:
-#                     name = cursor.getString(name_idx)
-#         finally:
-#             if hasattr(cursor,"close"):
-#                 cursor.close()
-#     except Exception as e2:
-#         app_logger.exception(f"get_uri_name_and_path error: {e2}")
-#     return name, path
+def get_selected_uris_from_cursor():
+    """
+    get uris from_selected images in "ACCESS_PARTIAL" permission file_picker opened by android system
+    :return: Image URI's
+    """
+    collection = ImagesMedia.EXTERNAL_CONTENT_URI
+    cursor = get_content_resolver().query(
+        collection, None, None, None, None
+    )
+    if cursor is None or cursor.getCount() == 0:
+        return []
 
-
-
-# def get_selected_uris_from_cursor():
-#     collection = ImagesMedia.EXTERNAL_CONTENT_URI
-#     cursor = _get_content_resolver().query(
-#         collection, None, None, None, None
-#     )
-#     if cursor is None or cursor.getCount() == 0:
-#         return []
-#
-#     uris = []
-#     id_column = cursor.getColumnIndexOrThrow(ImagesMedia._ID)
-#     while cursor.moveToNext():
-#         id_val = cursor.getLong(id_column)
-#         item_uri = Uri.withAppendedPath(
-#             ImagesMedia.EXTERNAL_CONTENT_URI,
-#             String(str(id_val))
-#         )
-#         uris.append(item_uri)
-#     cursor.close()
-#     return uris
+    uris = []
+    id_column = cursor.getColumnIndexOrThrow(ImagesMedia._ID)
+    while cursor.moveToNext():
+        id_val = cursor.getLong(id_column)
+        item_uri = Uri.withAppendedPath(
+            ImagesMedia.EXTERNAL_CONTENT_URI,
+            String(str(id_val))
+        )
+        uris.append(item_uri)
+    cursor.close()
+    return uris
 
 # t = time.time()
 # print(f"time: {time.time() - t}")
