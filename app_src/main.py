@@ -1,3 +1,4 @@
+from utils.IntentHandler import IntentHandler
 from utils.helper import write_logs_to_file
 write_logs_to_file()
 
@@ -32,7 +33,7 @@ from utils.logger import app_logger
 from utils.ui_service_bridge import UIListenToServicer, UIMessengerToService
 
 android_notify_logger.setLevel(logging.WARNING)
-app_logger.setLevel(logging.WARNING)
+app_logger.setLevel(logging.DEBUG)
 
 patch_kivymd_for_kivy3()
 register_fonts()
@@ -149,59 +150,22 @@ class WallpaperCarouselApp(MDApp):
         if on_android_platform():
             from utils.update_checker import schedule_update_check
             Clock.schedule_once(lambda dt: register_connectivity_receiver(), 0)
-            Clock.schedule_once(lambda dt: self._bind_update_intent_listener(), 0)
             Clock.schedule_once(lambda dt: schedule_update_check(), 0)
             # Handle initial intent if app was launched via share/widget/update
-            Clock.schedule_once(lambda dt: self._handle_initial_intent(), 1)
+            Clock.schedule_once(lambda dt: self._setup_intents_handler(), 0)
 
-    def _bind_update_intent_listener(self):
-        try:
-            from android import activity
-            from utils.update_checker import handle_update_intent
-            from utils.widget_intent import handle_widget_intent
+    def _setup_intents_handler(self):
+        """Intents come for
 
-            def on_new_intent_handler(intent):
-                app_logger.info(f"_bind_update_intent_listener: on_new_intent fired, intent={intent}")
-                if intent is None:
-                    return
-                # Handle share intent first (ACTION_SEND / ACTION_SEND_MULTIPLE with image/*)
-                share_handled = False
-                if self.file_operation and self.image_operation_ready:
-                    share_handled = self.file_operation.handle_image_sharing_from_others_app(intent)
-                if share_handled:
-                    return
-                handle_update_intent(self, intent=intent)
-                handle_widget_intent(self, intent=intent)
-
-            activity.bind(on_new_intent=on_new_intent_handler)
-            app_logger.info("_bind_update_intent_listener: bound successfully")
-        except Exception as e:
-            app_logger.exception(f"Failed to bind update intent listener: {e}")
-
-    def _handle_initial_intent(self):
-        """Handle initial intent if app was launched via share, widget, or update notification."""
-        if not on_android_platform():
-            return
-        try:
-            from android_notify.config import get_python_activity_context
-            from android_notify.internal.java_classes import autoclass
-            PythonActivity = autoclass("org.kivy.android.PythonActivity")
-            activity = PythonActivity.mActivity
-            intent = activity.getIntent()
-            if intent is None:
-                return
-            # Delegate to the same handler logic
-            share_handled = False
-            if self.file_operation and self.image_operation_ready:
-                share_handled = self.file_operation.handle_image_sharing_from_others_app(intent)
-            if share_handled:
-                return
-            from utils.update_checker import handle_update_intent
-            from utils.widget_intent import handle_widget_intent
-            handle_update_intent(self, intent=intent)
-            handle_widget_intent(self, intent=intent)
-        except Exception as e:
-            app_logger.exception(f"Failed to handle initial intent: {e}")
+        - sharing images from another app
+        - tapping a home screen widget
+        - tapping the update notification.
+        """
+        refresh_tabs_ui = self.sm.gallery_screen.initialize_tabs
+        IntentHandler(
+            app=self,
+            shared_image_from_another_app_callback = refresh_tabs_ui
+        )
 
     def setup_service(self):
         # print(f"ConfigManager.get_start_on_app_launch(): {ConfigManager.get_start_on_app_launch()}")
@@ -327,13 +291,7 @@ class WallpaperCarouselApp(MDApp):
                         self.bottom_bar.show(hidden_by="pic")
                     return
                 try:
-                    if intent:
-                        # Fix for permission Error when choosing from Internal Storage section Android FileExplorer
-                        self.file_operation.intent = intent
-                        # Process URIs in background immediately, bypassing plyer's main-thread path resolution.
-                        if self.file_operation._file_picker_active:
-                            # print("bind_plyer_fix: starting async import_from_intent")
-                            self.file_operation.import_images_from_android()
+
                 except Exception as error_getting_path:
                     app_logger.exception(f"error_getting_path: {error_getting_path}")
 
