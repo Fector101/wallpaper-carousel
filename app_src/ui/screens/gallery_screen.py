@@ -1214,14 +1214,8 @@ class GalleryScreen(MyMDScreen):
         else:
             def on_permission_result(status):
                 if status == ACCESS_GRANTED:
-                    if self.app.file_operation.processing_intent:
-                        print("open_file_chooser: permission granted, import_from_intent already running")
-                    elif self.app.file_operation.has_pending_intent():
-                        app_logger.debug("open_file_chooser: permission granted, processing pending intent")
-                        self.app.file_operation.import_images_from_android()
-                    else:
-                        app_logger.debug("open_file_chooser: full access granted, opening file chooser")
-                        Clock.schedule_once(show_chooser)
+                    app_logger.debug("open_file_chooser: full access granted, opening file chooser")
+                    Clock.schedule_once(show_chooser)
                 elif status == ACCESS_PARTIAL:
                     # READ_MEDIA_VISUAL_USER_SELECTED only → system already showed picker
                     app_logger.debug("open_file_chooser: limited access granted, querying MediaStore directly")
