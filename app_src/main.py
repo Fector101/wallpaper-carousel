@@ -31,7 +31,8 @@ from utils.image_operations import ImageOperation, warm_up_android_bitmap_stack,
 from utils.logger import app_logger
 from utils.ui_service_bridge import UIListenToServicer, UIMessengerToService
 
-android_notify_logger.setLevel(logging.DEBUG if 0 else logging.ERROR)
+android_notify_logger.setLevel(logging.WARNING)
+app_logger.setLevel(logging.WARNING)
 
 patch_kivymd_for_kivy3()
 register_fonts()
