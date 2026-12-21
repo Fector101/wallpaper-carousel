@@ -44,7 +44,6 @@ p4a.hook = %(source.dir)s/android/p4a/hook.py
 
 android.api = 36
 android.ndk = 29
-android.sdk = 36
 p4a.branch = develop
 
 

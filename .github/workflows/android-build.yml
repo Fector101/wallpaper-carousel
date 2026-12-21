@@ -56,7 +56,7 @@ jobs:
           python3 -m venv venv
           source venv/bin/activate
           pip install --upgrade pip
-          pip install git+https://github.com/kivy/buildozer \
+          pip install "git+https://github.com/AccelQuasarDragon/buildozer.git@bed510d3d0c728dee2fc0282d7e4e236883afa5d" \
             Cython==0.29.34 android-widgets legacy-cgi setuptools
 
       - name: Prepare Android SDK folder
