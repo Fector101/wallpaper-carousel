@@ -29,6 +29,7 @@ from utils.helper import appFolder, load_kv_file, remove_images_from_app  # type
 #from utils.boot_log import boot_log
 from utils.image_operations import get_or_create_thumbnail, get_image_info, is_loadable_image, share_image_to_other_app, share_images_to_other_app
 from ui.widgets.modals import DialogScreen, MyTextButton
+from utils.image.image_operations_1 import add_images_to_app_from_uris
 from utils.logger import app_logger
 from utils.model import get_app, GalleryTabs
 from ui.theming import theme_colors
@@ -1055,6 +1056,21 @@ class MultiselectBottom(Row):
         return super().on_touch_down(touch)
 
 
+from kivy.uix.button import Button
+from utils.image.image_picker import ImagePicker, get_selected_uris_from_cursor
+from kivy.clock import mainthread
+
+def process_images(uris):
+    print(f"Processing {len(uris)} images...")
+    @mainthread
+    def callback():
+        gs.initialize_tabs()
+    add_images_to_app_from_uris(uris,callback=callback)
+
+
+dev_object = {
+    "test chooser": lambda widget,t=None: ImagePicker().open_file(process_images)
+}
 class GalleryScreen(MyMDScreen):
     current_tab = StringProperty(GalleryTabs.BOTH.value)
     wallpapers = ListProperty([])
@@ -1070,6 +1086,9 @@ class GalleryScreen(MyMDScreen):
         self.wallpapers_dir = self.app_dir / "wallpapers"
 
         self.tab_instances = {}
+        
+        for each in dev_object:
+            self.add_widget(Button(text=f"test {each}", on_release=dev_object[each], size_hint_y=None, height=dp(50)))
         # p("hot reload stuff in gallery screen")
         # from ui.widgets.buttons import BottomNavigationBar
         #
@@ -1169,24 +1188,6 @@ class GalleryScreen(MyMDScreen):
         if not self.app.image_operation_ready:
             app_logger.warning("[DBG] open_file_chooser: ignored - image operation not ready yet")
             return
-        # file_operation = FileOperation(self.update_thumbnails_method)
-        # if platform == 'android':
-        #     from android import activity # type: ignore
-        #     def test(activity_id,some_int,intent):
-        #         try:
-        #             p('must be before chooser callback')
-        #             p('see intent', intent,bool(intent))
-        #             if intent:
-        #                 file_operation.intent = intent
-        #                 # try:
-        #                 #     p("intent data", intent.getData()) # crashes app when no files are picked
-        #                 #     p("intent data str", intent.getData().toString())
-        #                 # except Exception as weird_thing:
-        #                 #     p("weird_thing",weird_thing)
-        #         except Exception as error_getting_path:
-        #             p("error_getting_path",error_getting_path)
-        #
-        #     activity.bind(on_activity_result=test) # handling image with no permission
         self.app.file_operation.show_spinner()
         self.app.file_operation._file_picker_active = True
         self.app.bottom_bar.hide(animation=False, hidden_by="pic")
@@ -1213,18 +1214,13 @@ class GalleryScreen(MyMDScreen):
         else:
             def on_permission_result(status):
                 if status == ACCESS_GRANTED:
-                    if self.app.file_operation.processing_intent:
-                        print("open_file_chooser: permission granted, import_from_intent already running")
-                    elif self.app.file_operation.has_pending_intent():
-                        app_logger.debug("open_file_chooser: permission granted, processing pending intent")
-                        self.app.file_operation.import_images_from_android()
-                    else:
-                        app_logger.debug("open_file_chooser: full access granted, opening file chooser")
-                        Clock.schedule_once(show_chooser)
+                    app_logger.debug("open_file_chooser: full access granted, opening file chooser")
+                    Clock.schedule_once(show_chooser)
                 elif status == ACCESS_PARTIAL:
                     # READ_MEDIA_VISUAL_USER_SELECTED only → system already showed picker
                     app_logger.debug("open_file_chooser: limited access granted, querying MediaStore directly")
-                    self.app.file_operation.import_images_from_android(only_limited_access=True)
+                    uris = get_selected_uris_from_cursor()
+                    add_images_to_app_from_uris(uris=uris, callback=self.initialize_tabs)
                 else:
                     app_logger.debug("open_file_chooser: permission denied by user")
                     self.app.file_operation._file_picker_active = False
