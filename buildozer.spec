@@ -32,8 +32,8 @@ orientation = all
 
 android.permissions = RECEIVE_BOOT_COMPLETED, INTERNET, VIBRATE, USE_EXACT_ALARM, SCHEDULE_EXACT_ALARM, FOREGROUND_SERVICE, FOREGROUND_SERVICE_SPECIAL_USE, POST_NOTIFICATIONS, SET_WALLPAPER, READ_MEDIA_IMAGES, READ_MEDIA_VISUAL_USER_SELECTED, (name=android.permission.READ_EXTERNAL_STORAGE;maxSdkVersion=32), (name=android.permission.WRITE_EXTERNAL_STORAGE;maxSdkVersion=28), REQUEST_INSTALL_PACKAGES, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE
 #android.permissions = RECEIVE_BOOT_COMPLETED, INTERNET, VIBRATE, USE_EXACT_ALARM, SCHEDULE_EXACT_ALARM, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, POST_NOTIFICATIONS, SET_WALLPAPER, READ_MEDIA_IMAGES, (name=android.permission.READ_EXTERNAL_STORAGE;maxSdkVersion=32), (name=android.permission.WRITE_EXTERNAL_STORAGE;maxSdkVersion=28)
-android.add_src = %(source.dir)s/android/src
-android.add_resources = %(source.dir)s/android/res
+#android.add_src = %(source.dir)s/android/src
+#android.add_resources = %(source.dir)s/android/res
 #android.gradle_dependencies = androidx.core:core:1.12.0, com.google.android.material:material:1.12.0
 android.gradle_dependencies = androidx.core:core-ktx:1.12.0, com.google.android.material:material:1.12.0, androidx.work:work-runtime:2.9.0
 android.enable_androidx = True
